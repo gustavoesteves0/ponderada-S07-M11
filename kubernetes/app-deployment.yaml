@@ -1,0 +1,55 @@
+# Nome do arquivo: kubernetes/app-deployment.yaml
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: php-hpa-deployment
+  labels:
+    app: php-hpa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: php-hpa
+  template:
+    metadata:
+      labels:
+        app: php-hpa
+    spec:
+      containers:
+      - name: php-apache
+        image: php-hpa-app:1.0
+        imagePullPolicy: IfNotPresent 
+        # Garante que a imagem local construída no Minikube seja usada.
+        ports:
+        - containerPort: 80
+        
+        # --- CRITÉRIO DE EXCELÊNCIA: DEFINIÇÃO DE RECURSOS ---
+        # 'requests' é o que o HPA usa para calcular a porcentagem de utilização.
+        # CPU_utilization = (current_usage / cpu_request)
+        # 'limits' impede que um pod consuma recursos excessivos, garantindo a estabilidade dos vizinhos.
+        resources:
+          requests:
+            cpu: "200m" # 20% de uma vCPU
+            memory: "128Mi"
+          limits:
+            cpu: "500m" # 50% de uma vCPU
+            memory: "512Mi"
+
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 80
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 5
+          failureThreshold: 3

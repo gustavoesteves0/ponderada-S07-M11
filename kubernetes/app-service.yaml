@@ -1,0 +1,18 @@
+# Nome do arquivo: kubernetes/app-service.yaml
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: php-hpa-service
+spec:
+  # 'NodePort' expõe o serviço em uma porta estática em cada nó do cluster.
+  # É ideal para ambientes de desenvolvimento como o Minikube.
+  # Em produção na nuvem, 'LoadBalancer' seria mais comum.
+  type: NodePort
+  selector:
+    # O seletor conecta este Service a todos os pods que possuem o label 'app: php-hpa'.
+    app: php-hpa
+  ports:
+    - protocol: TCP
+      port: 80       # Porta exposta internamente no cluster
+      targetPort: 80 # Porta onde o container está escutando

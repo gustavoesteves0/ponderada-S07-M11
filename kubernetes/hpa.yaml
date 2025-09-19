@@ -1,0 +1,29 @@
+# Nome do arquivo: kubernetes/hpa.yaml
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: php-hpa-autoscaler
+spec:
+  # Referência ao recurso que será escalado (nosso Deployment).
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: php-hpa-deployment
+  
+  # Define o número mínimo e máximo de réplicas.
+  minReplicas: 1
+  maxReplicas: 10
+
+  # Define as métricas que acionarão o escalonamento.
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      # O tipo 'Utilization' calcula a média de uso de CPU em todos os pods
+      # e compara com o valor solicitado ('requests.cpu') no Deployment.
+      target:
+        type: Utilization
+        # Um alvo baixo (30%) é escolhido para que o escalonamento
+        # seja facilmente observável durante o teste de carga.
+        averageUtilization: 30
